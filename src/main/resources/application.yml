@@ -1,0 +1,5 @@
+webhook:
+  gitea:
+    secret: ${GITEA_WEBHOOK_SECRET:change-me-in-production}
+    allowed-ips: ""  # Optional: comma-separated IPs for additional filtering
+    timeout-seconds: 5

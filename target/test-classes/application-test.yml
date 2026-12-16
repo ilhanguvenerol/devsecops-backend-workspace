@@ -1,0 +1,5 @@
+webhook:
+  gitea:
+    secret: test-webhook-secret-key-2024
+    allowed-ips: 127.0.0.1,::1
+    timeout-seconds: 5
