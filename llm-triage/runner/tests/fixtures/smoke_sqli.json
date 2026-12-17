@@ -1,0 +1,12 @@
+{
+  "finding_id": "smoke-sqli-001",
+  "tool": "Semgrep",
+  "rule_id": "python.lang.security.audit.formatted-sql-query",
+  "severity": "HIGH",
+  "file": "app/users.py",
+  "line": 12,
+  "description": "User input flows into a SQL query built with string concatenation.",
+  "start_line": 10,
+  "end_line": 13,
+  "code_snippet": "10| def get_user(request):\n11|     name = request.GET[\"name\"]\n12|     cur.execute(\"SELECT * FROM users WHERE name = '\" + name + \"'\")\n13|     return cur.fetchone()"
+}

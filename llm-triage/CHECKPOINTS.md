@@ -82,3 +82,26 @@ A checkpoint is a verified, committed state we can return to. Every completed TO
 - Out-of-repo changes and backups: None.
 - Rollback notes: Inspect with `git diff cp-01` or restore files from `cp-01` via `git restore --source=cp-01 -- <path>`.
 - Confirmed by user: yes
+
+### CP-03: Reference Python runner and Ollama endpoint verified
+- Date: 2026-12-17
+- Steps: A3
+- Commit / tag: HEAD at `cp-03` / `cp-03`
+- What changed:
+  - Implemented the reference Python runner under `llm-triage/runner/`: `requirements.txt` (`jsonschema==4.26.0`, `requests==2.34.2`), `prompt_registry.py` (section splitting, single-pass placeholder substitution, random delimiter generation with collision regeneration, `label`/`tags` stripping), `validators.py` (Draft 2020-12 JSON schema + task semantic checks + envelope validation), `ollama_client.py` (local `127.0.0.1:11434` client with mandatory non-empty `system` message invariant), and `run_task.py` CLI (`DEFERRED` with exit code 0 when unreachable, >90% `num_ctx` warning, metadata-only stderr logging).
+  - Added unit tests (`llm-triage/runner/tests/test_runner.py`) and smoke fixture (`llm-triage/runner/tests/fixtures/smoke_sqli.json`).
+  - Recorded the verified endpoint choice (`POST /v1/chat/completions` with `response_format: json_schema`) and cold/warm GPU latency observations in `llm-triage/docs/backend-integration.md`.
+  - Added `ExecStartPre=+-/usr/bin/nvidia-modprobe -u -c=0` to `llm-triage/ollama/override.conf` so `/dev/nvidia*` and `/dev/nvidia-uvm` are initialized before Ollama GPU discovery on boot (`OLLAMA_HOST=127.0.0.1:11434` unchanged).
+- Evidence:
+  - Environment: `Python 3.14.11` with isolated `llm-triage/.venv` (`jsonschema==4.26.0`, `requests==2.34.2`).
+  - Unit tests: `.venv/bin/python3 -m unittest discover -s llm-triage/runner/tests -t llm-triage -v` -> `Ran 9 tests in 0.006s` / `OK` (includes `SystemMessageInvariantTests` proving the runner never issues a request without a non-empty `system` message, plus delimiter regeneration, `label` stripping, `DEFERRED`/exit 0, `INVALID_OUTPUT`, >90% `num_ctx` warning, and log leak checks).
+  - Unreachable backend live CLI check: `run_task.py triage ...` with blocked loopback -> `status=DEFERRED`, `exit_code=0`, valid envelope JSON.
+  - Live Ollama smoke test (`devsecops-base` on Ollama `0.40.22` via `/v1/chat/completions` with `response_format: json_schema`):
+    - Initial CPU fallback (before restarting `ollama` after boot-time `/dev/nvidia-uvm` race): `84,954 ms` cold / `35,907 ms` warm (`ollama ps`: `100% CPU`).
+    - After `systemctl restart ollama` (RTX 3050 CUDA 13.5 detected; `ollama ps`: `5%/95% CPU/GPU`, `3.6 GB`): `task=TRIAGE id=smoke-sqli-001 status=OK`, `exit_code=0`, `78,590 ms` cold load / `10,632 ms` warm (~3.4x faster than CPU), valid envelope with `verdict=TRUE_POSITIVE`, `adjusted_severity=HIGH`, `cwe=CWE-89`, `confidence=0.95`, `prompt_eval_count=1071`, `eval_count=106`, `errors=[]`.
+  - Systemd override verification: `ExecStartPre=/usr/bin/nvidia-modprobe -u -c=0 (code=exited, status=0/SUCCESS)`, `ss -tln | grep 11434` -> `127.0.0.1:11434` only, `journalctl -u ollama` -> `library=CUDA compute=8.6 description="NVIDIA GeForce RTX 3050 Laptop GPU" driver=13.5`.
+- Out-of-repo changes and backups:
+  - Created gitignored virtual environment `llm-triage/.venv` (no system Python packages modified).
+  - Installed updated `override.conf` to `/etc/systemd/system/ollama.service.d/override.conf` and reloaded/restarted `ollama.service`; previous file backed up at `/home/lahmac/ollama-override.conf.bak-20261218`.
+- Rollback notes: Inspect with `git diff cp-02` or restore files from `cp-02` via `git restore --source=cp-02 -- <path>`. Restore systemd override from `/home/lahmac/ollama-override.conf.bak-20261218` if needed.
+- Confirmed by user: yes

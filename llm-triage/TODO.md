@@ -19,7 +19,7 @@ Work in order. One step at a time. See `../AGENTS.md` section 4.
 - [x] **A2 Prompts.** `prompt_v1.md` drafted for triage, patch and summary.
   - Acceptance: user approved the three prompts.
   - Done: reviewed all three `prompt_v1.md` files with the user; aligned `README.md` placeholder table (`start_line`/`end_line` moved to trusted rows), tightened `patch/prompt_v1.md` (`non-overlapping` / `start_line <= end_line` rule and `finding_id: ex-1` in example), kept soft prompt length targets (`600/500/120/1500`) with up to +15% `maxLength` schema buffers (`690/575/135/1725`), and recorded approval in `CHECKPOINTS.md` (`CP-02`).
-- [ ] **A3 Reference runner.** `runner/run_task.py <task> <input.json>`:
+- [x] **A3 Reference runner.** `runner/run_task.py <task> <input.json>`:
   1. Load `tasks/<task>/config.json`, the prompt file (split on the two comment markers) and the output schema.
   2. Fill placeholders, generate random delimiters, put all untrusted values inside them. If a value contains the delimiter string, regenerate.
   3. Call Ollama on 127.0.0.1:11434. First try `/v1/chat/completions` with `response_format` json_schema; if the installed version does not honor it, use `/api/chat` with `format`, and tell the user which one works. Record the choice in `docs/backend-integration.md` (the Java client must use the same endpoint).
@@ -28,6 +28,7 @@ Work in order. One step at a time. See `../AGENTS.md` section 4.
   6. Wrap the result in the envelope (`tasks/envelope.schema.json`).
   7. Backend unreachable -> status `DEFERRED`, exit code 0.
   - Acceptance: one sample finding goes through `triage` and produces a valid envelope; the runner never issues a request without a system message (verified by test).
+  - Done: implemented `runner/{prompt_registry,validators,ollama_client,run_task}.py`, `runner/requirements.txt` (`jsonschema==4.26.0`, `requests==2.34.2`), and 9 unit tests (`Ran 9 tests — OK`); verified `/v1/chat/completions` with `response_format: json_schema` on Ollama `0.40.22` (`devsecops-base`), recorded choice in `docs/backend-integration.md` and evidence in `CHECKPOINTS.md` (`CP-03`).
 - [ ] **A4 Chain triage -> patch.** `runner/run_pipeline.py <finding.json>`: run triage; run patch only if the verdict is `TRUE_POSITIVE`. Build the unified diff from `edits` (line numbers refer to the window shown), verify the ranges lie inside the window, apply `git apply --check` on a scratch copy, and run a syntax check where a checker exists. Failure -> status `INVALID_OUTPUT`, reason in `errors`. When A4 is accepted, the old `devsecops-triage` model and `legacy/` may be removed after the user agrees.
   - Acceptance: a TRUE_POSITIVE sample yields a validated diff; a FALSE_POSITIVE sample never calls the patch task.
 
