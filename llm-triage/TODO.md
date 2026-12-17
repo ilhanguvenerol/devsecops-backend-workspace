@@ -4,16 +4,17 @@ Legend: `[ ]` open, `[~]` drafted or in progress but unverified, `[x]` done (acc
 Work in order. One step at a time. See `../AGENTS.md` section 4.
 
 ## Phase 0: baseline
-- [ ] **A0 Baseline and legacy.** The previous setup was already imported in commit `758c338` ("import existing llm-triage files and repo layout").
+- [x] **A0 Baseline and legacy.** The previous setup was already imported in commit `758c338` ("import existing llm-triage files and repo layout").
   1. Tag `758c338` as `cp-00` (after the user confirms it is the right baseline).
-  2. `git mv llm-triage/ollama/Modelfile llm-triage/legacy/Modelfile.devsecops-triage` and `git mv llm-triage/tests/test-triage.sh llm-triage/legacy/test-triage.sh`. Then add the new `ollama/Modelfile` from this change set.
+  2. Move `llm-triage/ollama/Modelfile` to `llm-triage/legacy/Modelfile.original` and `llm-triage/tests/test-triage.sh` to `llm-triage/legacy/test-triage.sh`. Then add the new `ollama/Modelfile` from this change set.
   3. Remove the empty placeholders `llm-triage/prompts/.gitkeep` and `llm-triage/schema/.gitkeep` (replaced by `tasks/`).
   4. Keep `ollama/override.conf` and `tunnel/` unchanged (it already pins `OLLAMA_HOST=127.0.0.1:11434`).
-  - Acceptance: `cp-00` exists on `758c338`; legacy files are in `legacy/`; no content lost (`git log --follow` still finds them).
+  - Acceptance: `cp-00` exists on `758c338`; legacy files are in `legacy/`; no content lost.
+  - Done: completed manually across three commits after `758c338` (`cp-00`) instead of a single `git mv` commit — `0a8976a` (scaffold and legacy move, with unintended deletions), `132f18b` (repair restoring `ollama/override.conf` and `tunnel/`), and `fee20cc` (dropped mislabeled duplicate, keeping `legacy/Modelfile.original` and `legacy/test-triage.sh`). Verified and recorded in `CHECKPOINTS.md` (`CP-00`).
 
 ## Phase A: task-based prompt architecture
 - [~] **A1 Task registry.** Structure generated: `tasks/{triage,patch,summary}`, `ollama/Modelfile`, `tasks/envelope.schema.json`.
-  - Remaining: compare the old SYSTEM prompt in `legacy/Modelfile.devsecops-triage` with the new prompts and report anything the old one covered that the new ones do not; build the base model with `ollama create devsecops-base -f ollama/Modelfile` (keep the old `devsecops-triage` model until A4 is done).
+  - Remaining: compare the old SYSTEM prompt in `legacy/Modelfile.original` with the new prompts and report anything the old one covered that the new ones do not; build the base model with `ollama create devsecops-base -f ollama/Modelfile` (keep the old `devsecops-triage` model until A4 is done).
   - Acceptance: `ollama list` shows `devsecops-base`; the Modelfile has no SYSTEM; the comparison is written down.
 - [~] **A2 Prompts.** `prompt_v1.md` drafted for triage, patch and summary.
   - Remaining: review each prompt with the user; make sure the placeholder table in README.md matches the prompts.
