@@ -43,3 +43,25 @@ A checkpoint is a verified, committed state we can return to. Every completed TO
 - Out-of-repo changes and backups: None (system Ollama override under `/etc/systemd/system/ollama.service.d/` and existing `devsecops-triage` Ollama model untouched).
 - Rollback notes: Inspect with `git diff cp-00`, restore a file with `git restore --source=cp-00 -- <path>`, or branch with `git switch -c recover-from-cp00 cp-00`.
 - Confirmed by user: yes
+
+### CP-01: Task registry and devsecops-base model
+- Date: 2026-12-17
+- Steps: A1
+- Commit / tag: HEAD at `cp-01` / `cp-01`
+- What changed:
+  - Added `PARAMETER top_p 0.9` to `llm-triage/ollama/Modelfile` for explicit parity with `devsecops-triage` and reproducible comparisons; kept the file free of any hand-written `SYSTEM` directive.
+  - Built Ollama model `devsecops-base` from `llm-triage/ollama/Modelfile` while preserving `devsecops-triage` until step A4.
+  - Documented the legacy vs. task-based prompt and parameter comparison in `llm-triage/docs/legacy-prompt-comparison.md`.
+  - Updated `AGENTS.md` rule 5 (clarifying inherited base `SYSTEM` handling and runner system-message requirement) and `llm-triage/TODO.md` (added system-message test criterion to A3, noted partial Apache 2.0 license verification in D6, recorded Ollama version in open questions).
+- Evidence:
+  - `ollama --version`: `ollama version is 0.40.22`
+  - `ollama create devsecops-base -f llm-triage/ollama/Modelfile`: `writing manifest` / `success` (created layer `sha256:c7d337e3d923811bfdbcf16059584eea96a0ac8b20142560dc53ba7d40f1444f`)
+  - `ollama list`: shows `devsecops-base:latest` (4.7 GB), `devsecops-triage:latest` (4.7 GB), and `qwen2.5-coder:7b` (4.7 GB)
+  - `ollama show qwen2.5-coder:7b --parameters`: empty output (no base-model overrides)
+  - `ollama show devsecops-triage --parameters`: `num_ctx 4096`, `num_gpu 20`, `temperature 0.1`, `top_p 0.9`
+  - `ollama show devsecops-base --parameters`: `seed 42`, `temperature 0.1`, `top_p 0.9`, `num_ctx 4096`, `num_gpu 20`
+  - `ollama show devsecops-base --modelfile`: contains inherited base-model line `SYSTEM You are Qwen, created by Alibaba Cloud. You are a helpful assistant.` (no hand-written `SYSTEM` in `llm-triage/ollama/Modelfile`; overridden per request by explicit system messages per `AGENTS.md` rule 5) and `Apache License Version 2.0` license block
+  - Comparison document: `llm-triage/docs/legacy-prompt-comparison.md`
+- Out-of-repo changes and backups: Created local Ollama model `devsecops-base:latest` inside Ollama's model store; existing `devsecops-triage:latest` and `/etc/systemd/system/ollama.service.d/override.conf` were not modified.
+- Rollback notes: Remove the model with `ollama rm devsecops-base` if needed; inspect or restore repo files against `cp-00` or `27b2873` (`git diff 27b2873`).
+- Confirmed by user: yes

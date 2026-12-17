@@ -13,9 +13,9 @@ Work in order. One step at a time. See `../AGENTS.md` section 4.
   - Done: completed manually across three commits after `758c338` (`cp-00`) instead of a single `git mv` commit — `0a8976a` (scaffold and legacy move, with unintended deletions), `132f18b` (repair restoring `ollama/override.conf` and `tunnel/`), and `fee20cc` (dropped mislabeled duplicate, keeping `legacy/Modelfile.original` and `legacy/test-triage.sh`). Verified and recorded in `CHECKPOINTS.md` (`CP-00`).
 
 ## Phase A: task-based prompt architecture
-- [~] **A1 Task registry.** Structure generated: `tasks/{triage,patch,summary}`, `ollama/Modelfile`, `tasks/envelope.schema.json`.
-  - Remaining: compare the old SYSTEM prompt in `legacy/Modelfile.original` with the new prompts and report anything the old one covered that the new ones do not; build the base model with `ollama create devsecops-base -f ollama/Modelfile` (keep the old `devsecops-triage` model until A4 is done).
-  - Acceptance: `ollama list` shows `devsecops-base`; the Modelfile has no SYSTEM; the comparison is written down.
+- [x] **A1 Task registry.** Structure generated: `tasks/{triage,patch,summary}`, `ollama/Modelfile`, `tasks/envelope.schema.json`.
+  - Acceptance: `ollama list` shows `devsecops-base`; the Modelfile has no hand-written SYSTEM; the comparison is written down.
+  - Done: compared `legacy/Modelfile.original` and `legacy/test-triage.sh` with the new task prompts/parameters in `docs/legacy-prompt-comparison.md`, pinned `PARAMETER top_p 0.9` in `ollama/Modelfile`, built `devsecops-base` (preserving `devsecops-triage`), and verified parameters and inherited base `SYSTEM` handling in `CHECKPOINTS.md` (`CP-01`).
 - [~] **A2 Prompts.** `prompt_v1.md` drafted for triage, patch and summary.
   - Remaining: review each prompt with the user; make sure the placeholder table in README.md matches the prompts.
   - Acceptance: user approved the three prompts.
@@ -27,7 +27,7 @@ Work in order. One step at a time. See `../AGENTS.md` section 4.
   5. Validate the output against the task schema, then semantic checks (finding_id echoes the input, confidence in range, enum values).
   6. Wrap the result in the envelope (`tasks/envelope.schema.json`).
   7. Backend unreachable -> status `DEFERRED`, exit code 0.
-  - Acceptance: one sample finding goes through `triage` and produces a valid envelope.
+  - Acceptance: one sample finding goes through `triage` and produces a valid envelope; the runner never issues a request without a system message (verified by test).
 - [ ] **A4 Chain triage -> patch.** `runner/run_pipeline.py <finding.json>`: run triage; run patch only if the verdict is `TRUE_POSITIVE`. Build the unified diff from `edits` (line numbers refer to the window shown), verify the ranges lie inside the window, apply `git apply --check` on a scratch copy, and run a syntax check where a checker exists. Failure -> status `INVALID_OUTPUT`, reason in `errors`. When A4 is accepted, the old `devsecops-triage` model and `legacy/` may be removed after the user agrees.
   - Acceptance: a TRUE_POSITIVE sample yields a validated diff; a FALSE_POSITIVE sample never calls the patch task.
 
@@ -59,10 +59,10 @@ Design and contract: `docs/backend-integration.md`. Java code goes only under `c
 - [ ] D2 Health check and `DEFERRED` behavior verified end to end through the tunnel.
 - [ ] D4 External API backend with redaction, allow-list and budget (proposal section on the optional external AI API).
 - [ ] D5 Prompt-injection benchmark: baseline prompt vs hardened prompt (CENG 496, WP4).
-- [ ] D6 Verify the license of the chosen model weights on its model card and mention it in the D3 report.
+- [ ] D6 Verify the license of the chosen model weights on its model card and mention it in the D3 report. (Partially verified via `ollama show devsecops-base --modelfile`: Apache License 2.0; upstream model card check still pending.)
 
 ## Open questions for the user
 - Agreed finding schema and its owner (needed in B1, E1).
-- Output of `ollama --version` (needed in A3).
+- Output of `ollama --version` (needed in A3): answered in A1 — `0.40.22`.
 - Which public vulnerable repositories to sample from (needed in C1).
 - Does the Spring Boot app run in Docker on Backend-db or directly on the host? (needed in D1/E3, see integration doc).

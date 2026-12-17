@@ -6,4 +6,5 @@ FROM qwen2.5-coder:7b
 PARAMETER num_gpu 20
 PARAMETER num_ctx 4096
 PARAMETER temperature 0.1
+PARAMETER top_p 0.9
 PARAMETER seed 42

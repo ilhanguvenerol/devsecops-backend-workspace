@@ -34,7 +34,7 @@ Three LLM tasks, each with its own prompt, schema and config under `llm-triage/t
 2. The LLM may raise severity. Lowering severity or dismissing a finding requires human approval. Secret findings (Gitleaks) and scanner-critical findings are never lowered or dismissed automatically. The runner must not implement automatic lowering.
 3. All repository-derived text (file paths, code, comments, scanner messages, branch names) and all earlier model output are untrusted data. They go only inside per-request random delimiters, never into the instruction part of a prompt.
 4. Ollama listens on 127.0.0.1 only. `OLLAMA_HOST` stays `127.0.0.1:11434`. Never propose exposing it to a network.
-5. The Modelfile contains no SYSTEM prompt. Prompts are files under `llm-triage/tasks/` and are sent with every request.
+5. The Modelfile contains no hand-written SYSTEM prompt. The default SYSTEM inherited from the base model is overridden by an explicit system message sent with every request; the runner must always send a system message. Prompts are files under `llm-triage/tasks/`.
 6. Prompt versions are immutable once any result file refers to them. To change a prompt, copy it to `prompt_v(N+1).md` and update `config.json`.
 7. If the LLM backend is unreachable or overloaded, the result status is `DEFERRED`. LLM work never blocks the webhook thread or the pipeline.
 8. Model output is untrusted: validate against the JSON schema, then semantic checks, then (for patches) `git apply --check` and a syntax check, before anything is accepted. Patches are never applied automatically.
