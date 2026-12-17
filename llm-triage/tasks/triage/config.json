@@ -1,0 +1,10 @@
+{
+  "task": "triage",
+  "prompt_version": "v1",
+  "temperature": 0.1,
+  "num_predict": 400,
+  "seed": 42,
+  "context_lines_before": 20,
+  "context_lines_after": 20,
+  "only_if": null
+}

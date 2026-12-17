@@ -1,0 +1,10 @@
+{
+  "task": "patch",
+  "prompt_version": "v1",
+  "temperature": 0.1,
+  "num_predict": 700,
+  "seed": 42,
+  "context_lines_before": 30,
+  "context_lines_after": 30,
+  "only_if": "triage.verdict == TRUE_POSITIVE"
+}

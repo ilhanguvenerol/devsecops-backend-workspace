@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task.envelope",
+  "title": "Result envelope added by the runner/backend around every task output. The LLM never produces these fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task", "prompt_version", "model", "backend", "status", "latency_ms", "output", "errors"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "task": { "enum": ["TRIAGE", "PATCH", "SUMMARY"] },
+    "prompt_version": { "type": "string" },
+    "model": { "type": "string" },
+    "backend": { "enum": ["LOCAL", "EXTERNAL"] },
+    "status": { "enum": ["OK", "INVALID_OUTPUT", "DEFERRED", "ERROR"] },
+    "latency_ms": { "type": "integer", "minimum": 0 },
+    "prompt_eval_count": { "type": "integer", "minimum": 0 },
+    "eval_count": { "type": "integer", "minimum": 0 },
+    "output": { "type": ["object", "null"] },
+    "errors": { "type": "array", "items": { "type": "string" } }
+  }
+}
