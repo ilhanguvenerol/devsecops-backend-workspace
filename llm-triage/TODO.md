@@ -16,9 +16,9 @@ Work in order. One step at a time. See `../AGENTS.md` section 4.
 - [x] **A1 Task registry.** Structure generated: `tasks/{triage,patch,summary}`, `ollama/Modelfile`, `tasks/envelope.schema.json`.
   - Acceptance: `ollama list` shows `devsecops-base`; the Modelfile has no hand-written SYSTEM; the comparison is written down.
   - Done: compared `legacy/Modelfile.original` and `legacy/test-triage.sh` with the new task prompts/parameters in `docs/legacy-prompt-comparison.md`, pinned `PARAMETER top_p 0.9` in `ollama/Modelfile`, built `devsecops-base` (preserving `devsecops-triage`), and verified parameters and inherited base `SYSTEM` handling in `CHECKPOINTS.md` (`CP-01`).
-- [~] **A2 Prompts.** `prompt_v1.md` drafted for triage, patch and summary.
-  - Remaining: review each prompt with the user; make sure the placeholder table in README.md matches the prompts.
+- [x] **A2 Prompts.** `prompt_v1.md` drafted for triage, patch and summary.
   - Acceptance: user approved the three prompts.
+  - Done: reviewed all three `prompt_v1.md` files with the user; aligned `README.md` placeholder table (`start_line`/`end_line` moved to trusted rows), tightened `patch/prompt_v1.md` (`non-overlapping` / `start_line <= end_line` rule and `finding_id: ex-1` in example), kept soft prompt length targets (`600/500/120/1500`) with up to +15% `maxLength` schema buffers (`690/575/135/1725`), and recorded approval in `CHECKPOINTS.md` (`CP-02`).
 - [ ] **A3 Reference runner.** `runner/run_task.py <task> <input.json>`:
   1. Load `tasks/<task>/config.json`, the prompt file (split on the two comment markers) and the output schema.
   2. Fill placeholders, generate random delimiters, put all untrusted values inside them. If a value contains the delimiter string, regenerate.

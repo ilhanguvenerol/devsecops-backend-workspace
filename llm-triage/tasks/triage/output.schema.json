@@ -11,6 +11,6 @@
     "adjusted_severity": { "enum": ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"] },
     "cwe": { "type": ["string", "null"], "pattern": "^CWE-[0-9]{1,5}$" },
     "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
-    "reasoning": { "type": "string", "minLength": 1, "maxLength": 600 }
+    "reasoning": { "type": "string", "minLength": 1, "maxLength": 690 }
   }
 }

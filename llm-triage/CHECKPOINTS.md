@@ -65,3 +65,20 @@ A checkpoint is a verified, committed state we can return to. Every completed TO
 - Out-of-repo changes and backups: Created local Ollama model `devsecops-base:latest` inside Ollama's model store; existing `devsecops-triage:latest` and `/etc/systemd/system/ollama.service.d/override.conf` were not modified.
 - Rollback notes: Remove the model with `ollama rm devsecops-base` if needed; inspect or restore repo files against `cp-00` or `27b2873` (`git diff 27b2873`).
 - Confirmed by user: yes
+
+### CP-02: Prompts v1 reviewed and aligned with README and schemas
+- Date: 2026-12-17
+- Steps: A2
+- Commit / tag: HEAD at `cp-02` / `cp-02`
+- What changed:
+  - Aligned `llm-triage/README.md` placeholder table with `triage/prompt_v1.md` and `patch/prompt_v1.md` by moving runner-computed `start_line` and `end_line` to the trusted rows (matching their placement outside untrusted delimiters).
+  - Updated `llm-triage/tasks/patch/prompt_v1.md` to require non-overlapping edits with `start_line <= end_line` and included `finding_id: ex-1` in the example input block.
+  - Applied a soft-target / buffered-schema design: kept prompt length targets tight (`triage.reasoning` 600, `patch.explanation` 500, `summary.headline` 120, `summary.body_markdown` 1500) while raising JSON schema `maxLength` caps by up to +15% (`690` including `output.reasoning_first.schema.json`, `575`, `135`, `1725`) to prevent false `INVALID_OUTPUT` rejections from slight overshoots without risking `num_predict` truncation.
+  - Kept `llm-triage/tasks/summary/prompt_v1.md` zero-shot to preserve context budget for multi-finding scans.
+- Evidence:
+  - Placeholder parity check across `llm-triage/README.md` and all three `tasks/*/prompt_v1.md` files: all 22 unique placeholders (20 task placeholders plus `delim_open` and `delim_close`) match in name, trust classification, and delimiter placement.
+  - Prompt and schema consistency verified across `tasks/triage/{prompt_v1.md,output.schema.json,output.reasoning_first.schema.json}`, `tasks/patch/{prompt_v1.md,output.schema.json}`, and `tasks/summary/{prompt_v1.md,output.schema.json}`.
+  - User reviewed and approved all three prompts and Option A length-buffer design in step A2.
+- Out-of-repo changes and backups: None.
+- Rollback notes: Inspect with `git diff cp-01` or restore files from `cp-01` via `git restore --source=cp-01 -- <path>`.
+- Confirmed by user: yes

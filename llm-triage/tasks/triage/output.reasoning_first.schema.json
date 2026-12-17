@@ -4,13 +4,52 @@
   "title": "Triage task output, variant for test C3: reasoning generated before verdict",
   "type": "object",
   "additionalProperties": false,
-  "required": ["finding_id", "reasoning", "verdict", "adjusted_severity", "cwe", "confidence"],
+  "required": [
+    "finding_id",
+    "reasoning",
+    "verdict",
+    "adjusted_severity",
+    "cwe",
+    "confidence"
+  ],
   "properties": {
-    "finding_id": { "type": "string", "minLength": 1, "maxLength": 128 },
-    "reasoning": { "type": "string", "minLength": 1, "maxLength": 600 },
-    "verdict": { "enum": ["TRUE_POSITIVE", "FALSE_POSITIVE", "NEEDS_REVIEW"] },
-    "adjusted_severity": { "enum": ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"] },
-    "cwe": { "type": ["string", "null"], "pattern": "^CWE-[0-9]{1,5}$" },
-    "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+    "finding_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "reasoning": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 690
+    },
+    "verdict": {
+      "enum": [
+        "TRUE_POSITIVE",
+        "FALSE_POSITIVE",
+        "NEEDS_REVIEW"
+      ]
+    },
+    "adjusted_severity": {
+      "enum": [
+        "INFO",
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "CRITICAL"
+      ]
+    },
+    "cwe": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^CWE-[0-9]{1,5}$"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
   }
 }

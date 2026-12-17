@@ -6,8 +6,8 @@
   "additionalProperties": false,
   "required": ["headline", "body_markdown", "highlights"],
   "properties": {
-    "headline": { "type": "string", "minLength": 1, "maxLength": 120 },
-    "body_markdown": { "type": "string", "minLength": 1, "maxLength": 1500 },
+    "headline": { "type": "string", "minLength": 1, "maxLength": 135 },
+    "body_markdown": { "type": "string", "minLength": 1, "maxLength": 1725 },
     "highlights": {
       "type": "array",
       "maxItems": 5,

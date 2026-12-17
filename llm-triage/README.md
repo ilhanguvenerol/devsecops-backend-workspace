@@ -18,10 +18,10 @@ See `../AGENTS.md` section 6. Backend contract: `docs/backend-integration.md`.
 
 | Task | Placeholder | Source | Trust |
 |---|---|---|---|
-| triage | finding_id, tool, severity | pipeline | trusted |
-| triage | rule_id, file, line, description, code_snippet, start_line, end_line | scanner / repository | untrusted (inside delimiters) |
-| patch | finding_id, tool, cwe, adjusted_severity | pipeline / triage result | trusted after validation |
-| patch | rule_id, file, line, description, triage_reasoning, code_snippet, start_line, end_line | scanner / repository / model | untrusted (inside delimiters) |
+| triage | finding_id, tool, severity, start_line, end_line | pipeline (runner-computed window bounds) | trusted |
+| triage | rule_id, file, line, description, code_snippet | scanner / repository | untrusted (inside delimiters) |
+| patch | finding_id, tool, cwe, adjusted_severity, start_line, end_line | pipeline / triage result | trusted after validation |
+| patch | rule_id, file, line, description, triage_reasoning, code_snippet | scanner / repository / model | untrusted (inside delimiters) |
 | summary | count_total, count_true_positive, count_false_positive, count_needs_review | computed by the pipeline | trusted |
 | summary | repo, branch, triage_results_json | repository / model | untrusted (inside delimiters) |
 | all | delim_open, delim_close | runner, random per request | generated |

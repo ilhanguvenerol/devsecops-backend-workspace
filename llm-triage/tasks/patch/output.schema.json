@@ -8,7 +8,7 @@
   "properties": {
     "finding_id": { "type": "string", "minLength": 1, "maxLength": 128 },
     "can_fix": { "type": "boolean" },
-    "explanation": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "explanation": { "type": "string", "minLength": 1, "maxLength": 575 },
     "edits": {
       "type": "array",
       "maxItems": 3,

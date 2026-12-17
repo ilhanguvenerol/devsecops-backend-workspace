@@ -11,7 +11,7 @@ INPUT FORMAT
 Code lines are prefixed with their line number and a pipe character, for example "12| return x".
 
 RULES
-- Edit only lines inside the window shown. Express the fix as 1 to 3 edits. Each edit replaces the lines start_line through end_line (inclusive, using the numbers shown) with new_code.
+- Edit only lines inside the window shown. Express the fix as 1 to 3 edits. Each edit replaces the lines start_line through end_line (inclusive, using the numbers shown) with new_code. Edits must be non-overlapping and satisfy start_line <= end_line.
 - Choose the smallest line range that contains the fix. Do not reformat, rename or rewrite unrelated lines.
 - new_code is the exact replacement text. Do not include line-number prefixes. Keep the indentation style of the surrounding code. The result must be complete and syntactically valid in context.
 - Preserve behaviour except for removing the vulnerability. Prefer standard facilities of the language and framework already in use (parameterized queries, safe APIs, input validation, reading secrets from the environment) and avoid adding new dependencies.
@@ -23,7 +23,9 @@ OUTPUT
 Return one JSON object that matches the required schema and nothing else: no markdown, no code fences, no text before or after it. Keep the keys in this order: finding_id, can_fix, explanation, edits.
 
 EXAMPLE
-Input window:
+Input:
+finding_id: ex-1
+Code window:
 10| def get_user(request):
 11|     name = request.GET["name"]
 12|     cur.execute("SELECT * FROM users WHERE name = '" + name + "'")
