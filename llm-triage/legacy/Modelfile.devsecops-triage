@@ -1,9 +1,0 @@
-# Base model parameters only.
-# NO SYSTEM prompt here: prompts live in tasks/<task>/prompt_vN.md and are sent per request.
-# Create with: ollama create devsecops-base -f ollama/Modelfile
-# Keep num_ctx identical for all tasks (changing it between requests may force a model reload).
-FROM qwen2.5-coder:7b
-PARAMETER num_gpu 20
-PARAMETER num_ctx 4096
-PARAMETER temperature 0.1
-PARAMETER seed 42
